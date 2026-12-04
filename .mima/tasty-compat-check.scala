@@ -3,7 +3,7 @@
 // tasty-mima 1.4.1 pulls tasty-query 1.6.1, which can't read Scala 3.8+/3.9
 // TASTy. tasty-query 1.9.0 can, and stays binary compatible within 1.x, so
 // pin it explicitly. Drop this once a tasty-mima release depends on >= 1.9.0.
-//> using dep ch.epfl.scala::tasty-query:1.9.0
+//> using dep ch.epfl.scala::tasty-query:1.10.0
 
 // TASTy-compatibility check between a released artifact and the current
 // build, via tasty-mima's core API (there is no scala-cli/Mill plugin; the
