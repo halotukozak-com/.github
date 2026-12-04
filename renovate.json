@@ -26,6 +26,13 @@
       ],
       "matchCurrentVersion": "/^3\\./",
       "allowedVersions": "/^3\\.9\\.\\d+$/"
+    },
+    {
+      "description": "tasty-query: stay on 1.9.x. 1.10+ is built with Scala 3.10 (TASTy 28.10), which the Scala 3.9 compiler in .mima/tasty-compat-check.scala cannot read. Lift together with the Scala 3.9 LTS cap above",
+      "matchDepNames": [
+        "ch.epfl.scala:tasty-query_3"
+      ],
+      "allowedVersions": "/^1\\.[0-9]\\.\\d+$/"
     }
   ],
   "customManagers": [
