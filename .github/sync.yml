@@ -35,7 +35,7 @@ group:
       - source: release.yml
         dest: .github/release.yml
   # ci.yml — the scala-cli repos. Job structure matches their branch
-  # protection (Scalafmt/Test/Test (scala-js)/Test (scala-native)).
+  # protection (Scalafmt/Test (jvm)/Test (scala-js)/Test (scala-native)).
   # mrpc used to be excluded too (branch protection required a single
   # "Build and test" check) but was aligned to the shared job names —
   # see halotukozak-com/mrpc#51.
