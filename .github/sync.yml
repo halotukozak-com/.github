@@ -31,6 +31,7 @@ group:
       halotukozak-com/mrpc
       halotukozak-com/regex
       halotukozak-com/alpaca
+      halotukozak-com/kettle
     files:
       - source: release.yml
         dest: .github/release.yml
