@@ -45,6 +45,32 @@ jobs:
               || echo "could not set allow_auto_merge on $repo (PAT missing admin?)"
           done
 
+      # The publish workflows name the `release` environment. An environment is per repository, so create it in every
+      # repo in sync.yml: the owner reviews each deployment and only main and v* tags may use it. Idempotent. On a
+      # private repository of a free plan GitHub refuses protection rules; that is reported and skipped.
+      - name: Create the "release" environment on target repos
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          REVIEWER_ID: "64359735"
+        run: |
+          set -euo pipefail
+          grep -oE 'halotukozak-com/[a-z.]+' .github/sync.yml | sort -u | while read -r repo; do
+            if gh api -X PUT "repos/$repo/environments/release" --input - >/dev/null <<JSON
+          {"reviewers":[{"type":"User","id":$REVIEWER_ID}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
+          JSON
+            then
+              existing="$(gh api "repos/$repo/environments/release/deployment-branch-policies" --jq '[.branch_policies[]|.type+":"+.name]|join(" ")')"
+              for policy in branch:main tag:'v*'; do
+                case " $existing " in *" $policy "*) continue ;; esac
+                gh api -X POST "repos/$repo/environments/release/deployment-branch-policies" \
+                  -f name="${policy#*:}" -f type="${policy%%:*}" >/dev/null
+              done
+              echo "release environment ready: $repo"
+            else
+              echo "could not create the release environment on $repo (private on a free plan, or PAT missing admin?)"
+            fi
+          done
+
       - uses: BetaHuhn/repo-file-sync-action@v1
         id: sync
         with:
