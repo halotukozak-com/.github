@@ -117,3 +117,16 @@ group:
     files:
       - source: shared/publish.yml
         dest: .github/workflows/publish.yml
+  # Dependency cache shared by the workflows above (restore, upload-delta, save); the synced workflows reference it.
+  - repos: |
+      halotukozak-com/commons
+      halotukozak-com/made
+      halotukozak-com/mcodec
+      halotukozak-com/mrpc
+      halotukozak-com/regex
+      halotukozak-com/alpaca
+    files:
+      - source: shared/actions/deps-cache/
+        dest: .github/actions/deps-cache/
+      - source: shared/actions/maven-central-user-agent/
+        dest: .github/actions/maven-central-user-agent/
