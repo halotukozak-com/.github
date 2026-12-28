@@ -6,6 +6,7 @@ group:
       halotukozak-com/mrpc
       halotukozak-com/regex
       halotukozak-com/alpaca
+      halotukozak-com/mdb
     files:
       - source: .scalafmt.conf
         dest: .scalafmt.conf
@@ -16,6 +17,7 @@ group:
       halotukozak-com/mrpc
       halotukozak-com/regex
       halotukozak-com/alpaca
+      halotukozak-com/mdb
     files:
       - source: renovate.json
         dest: renovate.json
@@ -32,6 +34,7 @@ group:
       halotukozak-com/regex
       halotukozak-com/alpaca
       halotukozak-com/kettle
+      halotukozak-com/mdb
     files:
       - source: release.yml
         dest: .github/release.yml
@@ -125,8 +128,15 @@ group:
       halotukozak-com/mrpc
       halotukozak-com/regex
       halotukozak-com/alpaca
+      halotukozak-com/mdb
     files:
       - source: shared/actions/deps-cache/
         dest: .github/actions/deps-cache/
       - source: shared/actions/maven-central-user-agent/
         dest: .github/actions/maven-central-user-agent/
+  # mdb (Mill): the shared CI only; it has nothing to publish or to compare binary compatibility with yet.
+  - repos: |
+      halotukozak-com/mdb
+    files:
+      - source: shared/ci-mill.yml
+        dest: .github/workflows/tests.yml
