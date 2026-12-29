@@ -43,7 +43,7 @@ group:
   # mrpc used to be excluded too (branch protection required a single
   # "Build and test" check) but was aligned to the shared job names —
   # see halotukozak-com/mrpc#51.
-  # regex, alpaca, mcodec build with Mill and get shared/ci-mill.yml instead
+  # regex, alpaca, mcodec, mdb build with Mill and get shared/ci-mill.yml instead
   # (below) — mcodec migrated off scala-cli to stop losing its local
   # --exclude benchmark customization on every sync (halotukozak-com/mcodec#65).
   - repos: |
@@ -53,7 +53,7 @@ group:
     files:
       - source: shared/ci.yml
         dest: .github/workflows/ci.yml
-  # The Mill repos (regex, alpaca, mcodec):
+  # The Mill repos (regex, alpaca, mcodec, mdb):
   # - ci-mill.yml: the `discover` job asks Mill which top-level modules have
   #   a `.test` submodule, so the `test` matrix works whether or not a repo
   #   has a Scala.js module, with no per-repo templating. Lands as tests.yml.
@@ -71,6 +71,7 @@ group:
       halotukozak-com/regex
       halotukozak-com/alpaca
       halotukozak-com/mcodec
+      halotukozak-com/mdb
     files:
       - source: shared/ci-mill.yml
         dest: .github/workflows/tests.yml
@@ -134,9 +135,3 @@ group:
         dest: .github/actions/deps-cache/
       - source: shared/actions/maven-central-user-agent/
         dest: .github/actions/maven-central-user-agent/
-  # mdb (Mill): the shared CI only; it has nothing to publish or to compare binary compatibility with yet.
-  - repos: |
-      halotukozak-com/mdb
-    files:
-      - source: shared/ci-mill.yml
-        dest: .github/workflows/tests.yml
