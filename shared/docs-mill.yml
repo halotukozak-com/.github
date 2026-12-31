@@ -1,0 +1,86 @@
+name: Deploy documentation to Pages
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - name: Cache Mill dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.cache/mill
+          key: ${{ runner.os }}-mill-${{ hashFiles('build.mill') }}
+          restore-keys: |
+            ${{ runner.os }}-mill-
+      - name: Generate documentation
+        run: ./mill jvm.docJar
+
+      # Scala 3.9.x's bundled scaladoc emits a ux.js that still calls jQuery's
+      # `$.get` for SPA-style same-page navigation (sidebar/TOC link clicks) but
+      # no longer loads jQuery, so every in-page link click throws
+      # "ReferenceError: $ is not defined" right after the handler has already
+      # called preventDefault(), and navigation silently breaks on the deployed
+      # site. Fixed upstream in scala/scala3#26664 + scala/scala3#22014 (first
+      # released in 3.10.0-RC1). Until this repo builds on scaladoc >= 3.10.0,
+      # swap the jQuery call for an equivalent native fetch(); the sed is a
+      # no-op once the generated ux.js no longer contains the pattern.
+      - name: Patch scaladoc jQuery navigation bug
+        run: |
+          sed -i 's/\$\.get(href, function (data) {/fetch(href).then((r) => r.text()).then(function (data) {/' \
+            out/jvm/docJar.dest/docs/scripts/ux.js
+
+      - name: Inject Umami analytics
+        run: |
+          find out/jvm/docJar.dest/docs -name '*.html' -exec sed -i \
+            's#</head>#<script defer src="https://cloud.umami.is/script.js" data-website-id="f15f9eef-35ab-4b2a-ba14-f7e079e7de28"></script></head>#' {} +
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: 'out/jvm/docJar.dest/docs'
+
+  # A separate job, so that a failed deployment can be re-run on its own:
+  # re-running a single job that also uploads would leave two `github-pages`
+  # artifacts in the run, which deploy-pages rejects.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      # The artifact listing used by deploy-pages can lag behind the upload:
+      # https://github.com/actions/deploy-pages/issues/451
+      - name: Wait for the artifact to be listed
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
