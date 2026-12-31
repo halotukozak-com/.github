@@ -63,8 +63,8 @@ group:
   #   `jvm.compileClasspath` instead of `scala-cli package --library`); the
   #   check scripts themselves are identical.
   # - publish-mill.yml: fully generic, no per-repo templating needed at all.
-  # Each repo keeps its own unsynced docs workflow (Mill's build.mill drives
-  # that) and regex additionally its own benchmark.yml. mcodec's benchmark/
+  # For docs workflows see docs-mill.yml below; regex additionally keeps its
+  # own benchmark.yml. mcodec's benchmark/
   # module has no CI by design (comparative numbers are too noisy on a
   # shared runner) — see benchmark/README.md there.
   - repos: |
@@ -83,11 +83,20 @@ group:
         dest: .github/workflows/mima.yml
       - source: shared/publish-mill.yml
         dest: .github/workflows/publish.yml
+  # docs-mill.yml: the docs workflow of the Mill repos that publish `jvm.docJar`
+  # on main and on v* tags. alpaca and mdb keep their own (different triggers,
+  # mdb also runs on a self-hosted runner).
+  - repos: |
+      halotukozak-com/mcodec
+      halotukozak-com/regex
+    files:
+      - source: shared/docs-mill.yml
+        dest: .github/workflows/docs.yaml
   # docs.yaml is fully generic — project name/social-link/source-link are
   # derived from `github.event.repository.name` at runtime, so it's
   # byte-identical across repos with no per-repo templating needed.
-  # regex, alpaca, mcodec are excluded: they generate docs via Mill
-  # (build.mill's scalaDocOptions) from their own docs workflow.
+  # The Mill repos are excluded: they generate docs via Mill (build.mill's
+  # scalaDocOptions), see docs-mill.yml above.
   - repos: |
       halotukozak-com/commons
       halotukozak-com/made
