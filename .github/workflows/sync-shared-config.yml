@@ -11,6 +11,7 @@ on:
       - shared/ci.yml
       - shared/ci-mill.yml
       - shared/docs.yaml
+      - shared/githooks/**
       - shared/mima.yml
       - shared/mima-mill.yml
       - shared/publish-mill.yml

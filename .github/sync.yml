@@ -144,3 +144,16 @@ group:
         dest: .github/actions/deps-cache/
       - source: shared/actions/maven-central-user-agent/
         dest: .github/actions/maven-central-user-agent/
+  # Formats staged Scala and Kotlin files before a commit. Enabled per clone with `git config core.hooksPath .githooks`.
+  # kettle keeps its own hook.
+  - repos: |
+      halotukozak-com/commons
+      halotukozak-com/made
+      halotukozak-com/mcodec
+      halotukozak-com/mrpc
+      halotukozak-com/regex
+      halotukozak-com/alpaca
+      halotukozak-com/mdb
+    files:
+      - source: shared/githooks/pre-commit
+        dest: .githooks/pre-commit
