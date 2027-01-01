@@ -91,6 +91,8 @@ jobs:
           set -euo pipefail
           echo '${{ steps.sync.outputs.pull_request_urls }}' | jq -r '.[]' | while read -r pr; do
             [ -n "$pr" ] || continue
+            # last is merged by hand: nothing lands on its master on its own.
+            case "$pr" in *halotukozak-com/last/*) continue ;; esac
             gh pr merge --auto --merge "$pr" \
               && echo "auto-merge enabled: $pr" \
               || echo "could not enable auto-merge: $pr"

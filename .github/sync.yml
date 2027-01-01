@@ -154,6 +154,8 @@ group:
       halotukozak-com/regex
       halotukozak-com/alpaca
       halotukozak-com/mdb
+      halotukozak-com/sure
+      halotukozak-com/last
     files:
       - source: shared/githooks/pre-commit
         dest: .githooks/pre-commit
